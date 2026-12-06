@@ -25,7 +25,7 @@ model generates new state trajectories autoregressively, each seeded with the fi
 ## Installation
 
 ```bash
-git clone https://github.com/bhupendra/pcsk9-transformer-msm.git
+git clone https://github.com/bhupen-001/pcsk9-transformer-msm.git
 cd pcsk9-transformer-msm
 conda create -n tmsm python=3.10 -y
 conda activate tmsm
