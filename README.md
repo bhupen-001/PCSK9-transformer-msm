@@ -70,38 +70,6 @@ the output). Set `SPLIT = "test"` to seed only from held-out trajectories. Outpu
 | `dropout` | 0.2 |
 | batch size / iterations / learning rate (AdamW) | 64 / 10 000 / 1e-4 |
 
-## Using checkpoints from an earlier version
-
-Models saved as whole-object pickles (`pcsk9_gpt_model_best_*_state.pkl`) can be converted:
-
-```bash
-python scripts/convert_legacy_checkpoint.py pcsk9_gpt_model_best_6_state.pkl checkpoints/pcsk9_gpt_best_6_state.pt
-```
-
-Note that models from the earlier version were effectively trained **without** dropout
-(see the changelog below), and the converter records `dropout=0.0` accordingly.
-
-## Changelog from the original code
-
-* **Dropout was never applied.** `GPT(dropout=…)` was accepted but not forwarded to the blocks,
-  so training with `dropout = 0.2` actually ran with 0. It is now passed through to every
-  attention and feed-forward block.
-* Evaluation interval was tied to `eval_iters` (validation every 10 steps on only 10 batches,
-  which is noisy and doubles the cost); there are now separate `eval_interval` and `eval_iters`.
-* The loss plot used list indices as the x-axis but labelled them "Iterations"; it now uses the
-  actual step numbers.
-* Checkpoints store weights + config (`torch.save`) instead of pickling the model object, and
-  `block_size` is read from the checkpoint at generation time.
-* A test-set loss is now computed (the test split was saved but never used).
-* Saved trajectory/frame indices refer to the *usable* trajectories (those with at least
-  `block_size + 1` frames), not the original pickle; `usable_to_original_idx.npy` is now saved
-  to map back.
-* Generated-file tags (`round(length_factor*10)`) could collide for some factors; now `{length_factor:g}`.
-* Removed the hard-coded shebang/GPU ids, unused `device` argument and imports; fixed
-  mislabelled loss variables (`true_value`/`predicted_value` were swapped) and the "Graph
-  Pretrained Transformer" docstring (it is *Generative*).
-* Added `assert n_embd % n_head == 0` and a sequence-length check, and an optional sampling
-  `temperature` in `generate()`.
 
 ## Notebook outputs
 
